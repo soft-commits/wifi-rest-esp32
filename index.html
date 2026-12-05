@@ -9,28 +9,49 @@
         button { padding: 20px 40px; font-size: 20px; margin: 10px; cursor: pointer; border-radius: 10px; border: none; color: white; }
         .on { background-color: #28a745; }
         .off { background-color: #dc3545; }
+        #status { margin-top: 20px; font-weight: bold; color: #333; }
     </style>
 </head>
 <body>
     <h1>Miniproyecto IoT: Encender/Apagar</h1>
     
-    <!-- CAMBIA ESTA IP POR LA DE TU ESP32 -->
     <script>
-        const IP_ESP32 = "http://10.79.104.101"; 
+        const IP_ESP32 = "http://10.79.104.101"; // ¡VERIFICA ESTA IP EN EL MONITOR SERIE!
     </script>
 
-    <button class="on" onclick="fetch(IP_ESP32 + '/api/ledon')">ENCENDER 💡</button>
-    <button class="off" onclick="fetch(IP_ESP32 + '/api/ledoff')">APAGAR 🌑</button>
+    <button class="on" onclick="controlar('ledon')">ENCENDER 💡</button>
+    <button class="off" onclick="controlar('ledoff')">APAGAR 🌑</button>
 
-    <p><i>Nota: Asegúrate de estar en el mismo WiFi que el ESP32.</i></p>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('Service Worker registrado:', reg))
-        .catch(err => console.log('Error:', err));
-    });
-  }
-</script>
+    <p id="status">Esperando orden...</p>
+
+    <script>
+        async function controlar(accion) {
+            const status = document.getElementById('status');
+            status.innerText = "Enviando orden a " + IP_ESP32 + "...";
+            
+            try {
+                const response = await fetch(IP_ESP32 + '/api/' + accion);
+                if (response.ok) {
+                    status.innerText = "✅ ¡Orden enviada con éxito!";
+                    status.style.color = "green";
+                } else {
+                    status.innerText = "❌ Error: El ESP32 respondió mal.";
+                    status.style.color = "red";
+                }
+            } catch (error) {
+                status.innerText = "❌ Fallo de conexión: " + error;
+                status.style.color = "red";
+            }
+        }
+
+        // Registro del Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registrado'))
+                    .catch(err => console.log('Error SW:', err));
+            });
+        }
+    </script>
 </body>
 </html>
