@@ -1,31 +1,29 @@
-const CACHE_NAME = 'tesis-iot-v1';
+const CACHE_NAME = 'tesis-iot-v2'; // Cambiamos versión para forzar actualización
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  // Aquí puedes agregar tu modelo YOLO cuando lo tengas:
-  // './assets/modelo.onnx' 
+  './manifest.json'
+  // NO agregues aquí rutas del ESP32 ni IPs locales
 ];
 
-// 1. Instalación: Guarda los archivos en la caché
+// Instalación: Guarda solo los archivos de la interfaz
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
 });
 
-// 2. Activación: Borra cachés viejas si actualizas la versión
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(keyList.map((key) => {
-        if (key !== CACHE_NAME) return caches.delete(key);
-      }));
-    })
-  );
-});
-
-// 3. Fetch: Intercepta peticiones. Si falla internet, usa la caché
+// Fetch: Intercepta peticiones
 self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+
+  // TRUCO: Si la petición es a una IP local o localhost, IGNORA LA CACHÉ
+  // Déjala pasar directamente por la red (WiFi local)
+  if (url.hostname === 'localhost' || url.hostname.startsWith('192.168') || url.hostname.startsWith('10.')) {
+    return fetch(e.request);
+  }
+
+  // Para el resto (tu HTML/JS de GitHub), usa la caché primero
   e.respondWith(
     caches.match(e.request).then((response) => {
       return response || fetch(e.request);
