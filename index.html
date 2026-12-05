@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control LED Básico</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #f4f4f4; }
+        button { padding: 20px 40px; font-size: 20px; margin: 10px; cursor: pointer; border-radius: 10px; border: none; color: white; }
+        .on { background-color: #28a745; }
+        .off { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>Miniproyecto IoT: Encender/Apagar</h1>
+    
+    <!-- CAMBIA ESTA IP POR LA DE TU ESP32 -->
+    <script>
+        const IP_ESP32 = "http://10.50.239.101"; 
+    </script>
+
+    <button class="on" onclick="fetch(IP_ESP32 + '/api/ledon')">ENCENDER 💡</button>
+    <button class="off" onclick="fetch(IP_ESP32 + '/api/ledoff')">APAGAR 🌑</button>
+
+    <p><i>Nota: Asegúrate de estar en el mismo WiFi que el ESP32.</i></p>
+</body>
+</html>
